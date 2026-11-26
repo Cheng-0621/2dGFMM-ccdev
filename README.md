@@ -26,6 +26,7 @@ gfmm2d_gaussian(formula, data, S, robust = TRUE,
                 smoother = "sandwich", knots = NULL, analytic = FALSE,
                 bootstrap.opt = list(B = 50, M = 10000, method = "nonparametric"),
                 bandwidth.control = list(d = 2, adjust = NULL, correct = 1),
+                scb.control = list(gamma = 1.2, null.scale = 2.4),
                 pcb = TRUE, scb = FALSE, parallel = FALSE, silence = FALSE)
 
 gfmm2d_binomial(formula, data, S, robust = FALSE,
@@ -33,6 +34,7 @@ gfmm2d_binomial(formula, data, S, robust = FALSE,
                 variance.control = list(window = c(1, 3), hs = NULL, ht = NULL, nAGQ = 7L),
                 bootstrap.opt = list(B = 50, M = 10000, method = "nonparametric"),
                 bandwidth.control = list(d = 2, adjust = NULL),
+                scb.control = list(gamma = 1.5, null.scale = 3.2),
                 gh.n = 40L, robust.c = 1.345, robust.wx = "none",
                 pcb = TRUE, scb = FALSE, parallel = FALSE, silence = FALSE,
                 keep_diagnostics = TRUE)
@@ -48,6 +50,7 @@ gfmm2d_binomial(formula, data, S, robust = FALSE,
 * `knots`: `c(Sknots, Tknots)`.
 * `bootstrap.opt`: `B` is the number of subject-level bootstrap replicates; `M` is the number of draws used for simultaneous bands; `method` must be `"nonparametric"`.
 * `pcb`, `scb`: estimate pointwise and simultaneous bands.
+* `scb.control`: `gamma` inflates the reported standard error (default 1.2 Gaussian, 1.5 dichotomous); `null.scale` divides the simulated sup-null covariance (default 2.4 Gaussian, 3.2 dichotomous). A non-NULL `bandwidth.control$adjust` overrides `null.scale`.
 * `parallel`: `TRUE` only on Linux or Mac.
 * `silence`: suppress the step log.
 * `analytic` (Gaussian only): analytic covariance instead of the bootstrap; much faster and available only in `gfmm2d_gaussian()`.
