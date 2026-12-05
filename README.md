@@ -50,7 +50,7 @@ gfmm2d_binomial(formula, data, S, robust = FALSE,
 * `knots`: `c(Sknots, Tknots)`.
 * `bootstrap.opt`: `B` is the number of subject-level bootstrap replicates; `M` is the number of draws used for simultaneous bands; `method` must be `"nonparametric"`.
 * `pcb`, `scb`: estimate pointwise and simultaneous bands.
-* `scb.control`: `gamma` inflates the reported standard error (default 1.2 Gaussian, 1.5 dichotomous); `null.scale` divides the simulated sup-null covariance (default 2.4 Gaussian, 3.2 dichotomous). A non-NULL `bandwidth.control$adjust` overrides `null.scale`. Empirical calibration of the test's size gives `null.scale = 2.0` for Gaussian and `3.6` for dichotomous responses, at which the rejection rate under \(c=0\) is closest to the nominal \(0.05\) in the paper's power study; pass these through `scb.control` to reproduce it.
+* `scb.control`: `gamma` inflates the reported standard error (default 1.2 Gaussian, 1.5 dichotomous); `null.scale` divides the simulated sup-null covariance (default 2.4 Gaussian, 3.2 dichotomous). A non-NULL `bandwidth.control$adjust` overrides `null.scale`.
 * `parallel`: `TRUE` only on Linux or Mac.
 * `silence`: suppress the step log.
 * `analytic` (Gaussian only): analytic covariance instead of the bootstrap; much faster and available only in `gfmm2d_gaussian()`.
