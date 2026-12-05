@@ -63,7 +63,7 @@ gfmm2d_binomial(formula, data, S, robust = FALSE,
 * `betaHat`: list of estimated bivariate coefficient surfaces.
 * `betaHat.cov`: covariance array of those surfaces.
 * `qn`: simultaneous-band multiplier. It is zero when only pointwise bands are requested.
-* `vm`: bootstrap draws used by `pvalues.gfmm2d()`.
+* `vm`: bootstrap draws used by the p-value tests.
 * `eta.var` (dichotomous only): the variance surface used, with diagnostics in `variance_diagnostics` and `variance_summary`.
 
 ## `pvalues.gfmm2d`
@@ -86,11 +86,13 @@ pvalues.gfmm2d(fit, const = 0)
 
 * `const`: the constant \(c\). The default `0` tests no association.
 
-The p-value is the smallest significance level \(\alpha\) at which the \((1-\alpha)\) simultaneous band excludes \(c\) somewhere on the grid. It is read exactly from the Monte Carlo draws, with no binary search:
+The p-value is the smallest significance level \(\alpha\) at which the \((1-\alpha)\) simultaneous band excludes \(c\) somewhere on the grid. `pvalues.gfmm2d()` reads it exactly from the Monte Carlo draws:
 
 $$p=\frac{1+\#\{v_m \ge \max_{s,t}|\hat\beta(s,t)-c|/\mathrm{se}(s,t)\}}{M+1},$$
 
-so the smallest attainable value is \(1/(M+1)\) — \(0.0001\) with the default \(M=10000\) — and a reported \(0.0001\) means every simulated null draw is smaller than the observed statistic. The arguments `tol`, `sig_level` and `delta` of the earlier implementation are still accepted but ignored. `pvalues.gfmm2d_bisection()` returns the same p-value by inverting the band with two binary searches and is kept for comparison.
+so the smallest attainable value is \(1/(M+1)\) — \(0.0001\) with the default \(M=10000\) — and a reported \(0.0001\) means every simulated null draw is smaller than the observed statistic.
+
+`pvalues.gfmm2d_bisection()` computes the same p-value by inverting the band with two binary searches, one for each side. It uses the empirical quantile that matches \(P(v_m \ge t)\) and snaps the result to the nearest attainable value \((r+1)/(M+1)\), so the two functions agree by construction.
 
 The return value is a numeric vector in formula order: intercept, then each covariate.
 
@@ -172,7 +174,7 @@ On this seed the Gaussian tests of \(H_0:\beta(s,t)=0\) return `0.000100` for bo
 * `R/src/gfmm2d_gaussian.R`: `gfmm2d_gaussian()` for Gaussian responses.
 * `R/src/gfmm2d_binomial.R`: `gfmm2d_binomial()` for dichotomous responses (logistic-normal integral link).
 * `R/src/utils.R`: FPCA, B-spline regression, and the Gaussian bootstrap wrapper.
-* `R/src/hypothesis_testing.R`: `pvalues.gfmm2d()`.
+* `R/src/hypothesis_testing.R`: `pvalues.gfmm2d()` and `pvalues.gfmm2d_bisection()`, the two inversions of the simultaneous band.
 * `R/helpers/sim_generate.R`: synthetic data and the true coefficient surfaces.
 * `R/helpers/evaluate.R`: integrated squared error, coverage, and band width.
 * `R/helpers/plot_synthetic.R`: three-dimensional synthetic surfaces.

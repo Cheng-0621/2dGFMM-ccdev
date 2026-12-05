@@ -5,18 +5,15 @@
 #' (s, t) grid. Writing vm for the simulated sup-null distribution stored in the
 #' fit, that smallest alpha is
 #'
-#'   min(alpha_low, alpha_high) = P( vm >= max_{(s,t)} |betaHat(s,t) - const| / se(s,t) ),
+#'   P( vm >= max_{(s,t)} |betaHat(s,t) - const| / se(s,t) ),
 #'
-#' which is computed here directly from the empirical distribution of `vm`. This
-#' is the exact inversion of the reported band: no binary-search tolerance, no
-#' p-value floor, and no `sig_level` / `delta` correction.
+#' computed directly from the empirical distribution of `vm`.
 #'
 #' @param object gfmm2d model with `betaHat`, `betaHat.cov` and `vm`
 #' @param const the constant value for the null hypothesis, default is 0 to test no effects
-#' @param tol,sig_level,delta ignored; retained only for backward compatibility
 #' @return p-values of all covariates in gfmm2d model
 
-pvalues.gfmm2d <- function(object, const = 0, tol = 0.01, sig_level = 0.05, delta = 0.6) {
+pvalues.gfmm2d <- function(object, const = 0) {
   vm <- object$vm
   M <- ncol(vm)
   p_values <- rep(1, nrow(vm))
@@ -33,9 +30,9 @@ pvalues.gfmm2d <- function(object, const = 0, tol = 0.01, sig_level = 0.05, delt
 
 #' Smallest alpha at which one side of the SCB excludes `const`
 #'
-#' This is the binary-search formulation used by the original implementation.
-#' It is kept for comparison with the closed-form [pvalues.gfmm2d()]; both give
-#' the same p-value.
+#' Binary search on alpha for one side of the simultaneous band, used by
+#' [pvalues.gfmm2d_bisection()]. See [pvalues.gfmm2d()] for the direct
+#' inversion, which gives the same answer.
 #'
 #' @param v simulated sup-null draws for one coefficient
 #' @param betaHat estimated coefficient surface, as a vector
@@ -70,16 +67,10 @@ pvalues.gfmm2d <- function(object, const = 0, tol = 0.01, sig_level = 0.05, delt
 #' (1 - alpha) SCB excludes `const` -- but obtained by inverting the band with
 #' two binary searches instead of counting the simulated null draws.
 #'
-#' Corrections relative to the original implementation:
-#' - p = min(alpha_low, alpha_high); the `max` branch gated on `sig_level` and
-#'   `delta` is removed (it turned one-sided departures into non-rejections).
-#' - `tol` defaults to the Monte Carlo resolution 1/(M + 1) rather than 0.001,
-#'   so the search is not coarser than the simulated null.
-#' - the empirical quantile uses type = 1, matching P(vm >= stat).
-#' - alpha is snapped to the nearest null-draw count, r = round(M * alpha), and
-#'   returned as (r + 1) / (M + 1), the same finite-M correction used by
-#'   [pvalues.gfmm2d()]. Without it the search reports 0 whenever the null draws
-#'   never reach the observed statistic.
+#' The empirical quantile uses type = 1, matching P(vm >= stat). Alpha is
+#' snapped to the nearest null-draw count, r = round(M * alpha), and returned
+#' as (r + 1) / (M + 1), the same finite-M correction used by
+#' [pvalues.gfmm2d()]. `tol` defaults to the Monte Carlo resolution 1/(M + 1).
 #'
 #' @inheritParams pvalues.gfmm2d
 #' @param tol tolerance on alpha; default 1/(M + 1)
