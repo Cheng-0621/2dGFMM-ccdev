@@ -50,7 +50,7 @@ gfmm2d_binomial(formula, data, S, robust = FALSE,
 * `knots`: `c(Sknots, Tknots)`.
 * `bootstrap.opt`: `B` is the number of subject-level bootstrap replicates; `M` is the number of draws used for simultaneous bands; `method` must be `"nonparametric"`.
 * `pcb`, `scb`: estimate pointwise and simultaneous bands.
-* `scb.control`: `gamma` inflates the reported standard error (default 1.2 Gaussian, 1.5 dichotomous); `null.scale` divides the simulated sup-null covariance (default 2.4 Gaussian, 3.2 dichotomous). A non-NULL `bandwidth.control$adjust` overrides `null.scale`.
+* `scb.control`: `gamma` inflates the reported standard error (default 1.2 Gaussian, 1.5 dichotomous); `null.scale` divides the simulated sup-null covariance (default 2.4 Gaussian, 3.2 dichotomous). A non-NULL `bandwidth.control$adjust` overrides `null.scale`. Empirical calibration of the test's size gives `null.scale = 2.0` for Gaussian and `3.6` for dichotomous responses, at which the rejection rate under \(c=0\) is closest to the nominal \(0.05\) in the paper's power study; pass these through `scb.control` to reproduce it.
 * `parallel`: `TRUE` only on Linux or Mac.
 * `silence`: suppress the step log.
 * `analytic` (Gaussian only): analytic covariance instead of the bootstrap; much faster and available only in `gfmm2d_gaussian()`.
@@ -72,7 +72,7 @@ gfmm2d_binomial(formula, data, S, robust = FALSE,
 
 $$H_0:\beta_p(s,t)=c\quad\text{for every }(s,t),$$
 
-one coefficient surface at a time. The fit has to be run with `scb = TRUE`. The p-value is the smallest \(\alpha\) at which the simultaneous band of level \(1-\alpha\) excludes the constant surface \(c\). A binary search reads that \(\alpha\) from the Monte Carlo draws stored in `fit$vm`.
+one coefficient surface at a time. The fit has to be run with `scb = TRUE`, because the test inverts the simultaneous band stored in `fit$vm`.
 
 ```r
 fit <- gfmm2d_gaussian(
@@ -81,14 +81,18 @@ fit <- gfmm2d_gaussian(
   bootstrap.opt = list(B = 50, M = 10000, method = "nonparametric"),
   pcb = TRUE, scb = TRUE
 )
-pvalues.gfmm2d(fit, const = 0, tol = 0.001, delta = 0)
+pvalues.gfmm2d(fit, const = 0)
 ```
 
 * `const`: the constant \(c\). The default `0` tests no association.
-* `tol`: width at which the binary search stops. The demos use `0.001`; the function default is `0.01`.
-* `delta`: the demos pass `0`. The p-value is then the smaller of the two one-sided critical levels, so either side of the band can reject. The default `0.6` is a correction used only when those two levels are close; `sig_level` (default `0.05`) enters only in that correction.
 
-The return value is a numeric vector in formula order: intercept, then each covariate. While it searches, the function prints `alpha_low` and `alpha_high` for that coefficient. With `tol = 0.001` the search cannot go below \(1/2048\approx 0.000488\) or above \(1-1/2048\approx 0.999512\). A reported `0.000488` means the band excludes \(c\) at every level the search can resolve.
+The p-value is the smallest significance level \(\alpha\) at which the \((1-\alpha)\) simultaneous band excludes \(c\) somewhere on the grid. It is read exactly from the Monte Carlo draws, with no binary search:
+
+$$p=\frac{1+\#\{v_m \ge \max_{s,t}|\hat\beta(s,t)-c|/\mathrm{se}(s,t)\}}{M+1},$$
+
+so the smallest attainable value is \(1/(M+1)\) — \(0.0001\) with the default \(M=10000\) — and a reported \(0.0001\) means every simulated null draw is smaller than the observed statistic. The arguments `tol`, `sig_level` and `delta` of the earlier implementation are still accepted but ignored. `pvalues.gfmm2d_bisection()` returns the same p-value by inverting the band with two binary searches and is kept for comparison.
+
+The return value is a numeric vector in formula order: intercept, then each covariate.
 
 ## Spanish Summer Temperature
 
@@ -123,10 +127,10 @@ Marginal slices are saved as `output/aemet/temp_altitude_ols_day.jpeg` and `outp
 The test of \(H_0:\beta(s,t)=0\), in the order intercept, year after 2008, CO\(_2\), wind, maximum precipitation, returns
 
 ```
-0.000488  0.005371  0.000488  0.000488  0.022949
+0.000100  0.005499  0.001100  0.000100  0.022798
 ```
 
-All five reject a zero surface at level \(0.05\). The intercept is a summer temperature, so its band lies above zero and the p-value is the search floor. Maximum precipitation is the weakest of the five: part of that surface is negative enough for the band to exclude zero at \(\alpha=0.023\). The heat map below marks the grid points where the simultaneous band excludes zero, colored by the sign of the estimate.
+All five reject a zero surface at level \(0.05\). The intercept is a summer temperature, so its band lies well above zero and the p-value is the Monte Carlo floor. Maximum precipitation is the weakest of the five: part of that surface is negative enough for the band to exclude zero at \(\alpha=0.0228\). The heat map below marks the grid points where the simultaneous band excludes zero, colored by the sign of the estimate.
 
 <p float="left">
   <img src="output/aemet/temp_altitude_ols.jpeg" width="720" />
@@ -156,7 +160,7 @@ Three-dimensional estimates of the dichotomous slope:
   <img src="output/synthetic/binomial_slope.jpeg" width="720" />
 </p>
 
-On this seed the Gaussian tests of \(H_0:\beta(s,t)=0\) return `0.000488` for both the intercept and the slope under TSE-OLS and TSE-Huber. Integrated squared error is 0.339 and 0.180 for the Gaussian intercept and slope under TSE-OLS (0.282 and 0.167 under TSE-Huber). The dichotomous fits use the logistic-normal integral link; the demo prints their integrated squared error, coverage, and p-values and writes them with the fits to `output/synthetic/`. The dichotomous figure below comes from an earlier conditional-logit release; rerun `demo_synthetic.R` to regenerate it with `gfmm2d_binomial()`.
+On this seed the Gaussian tests of \(H_0:\beta(s,t)=0\) return `0.000100` for both the intercept and the slope under TSE-OLS and TSE-Huber. Integrated squared error is 0.339 and 0.180 for the Gaussian intercept and slope under TSE-OLS (0.282 and 0.167 under TSE-Huber). The dichotomous fits use the logistic-normal integral link: integrated squared error is 0.030 (intercept) and 0.028 (slope) under TSE-ML and 0.033 and 0.033 under TSE-RQL, and both methods reject \(H_0\) with p = `0.000100` for both coefficients. The demo writes the fits and the metrics to `output/synthetic/`.
 
 ## Files
 

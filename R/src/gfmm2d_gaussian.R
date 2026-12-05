@@ -360,7 +360,7 @@ gfmm2d_gaussian <- function(formula,
       }
       if (!silence) cat(paste("bootstrapping finished \n"))
       t_boot <- proc.time()
-
+      
       ## obtain bootstrap variance
       cov.beta.ts.tilde <- array(0, dim = c(T*S, T*S, length(betaHat)))
       for (p in 1:length(betaHat)){
@@ -427,7 +427,7 @@ gfmm2d_gaussian <- function(formula,
         ker.boot[[p]] <- bsplineT.boot$ker
       }
       rm(betaHat.boot.p, betaHat.boot.p.demean)
-      
+
       for(p in 1:length(qn)){
         if(analytic){
           sp <- sqrt(diag(cov.beta.ts.hat[,,p]))
@@ -458,7 +458,7 @@ gfmm2d_gaussian <- function(formula,
         qmdvar <- lapply(1:M, function(m) abs(betaHat.boot.p[[m]] - betaHat[[p]])/array(sp, dim=c(T,S)))
         qmstar <- lapply(1:M, function(m) max(qmdvar[[m]]))
         vm[p,] <- unlist(qmstar)
-        qn[p] <- quantile(vm[p,], 0.95) 
+        qn[p] <- quantile(vm[p,], 0.95)
       }
     }
     ## results for pcb/scb
