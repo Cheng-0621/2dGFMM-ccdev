@@ -90,7 +90,7 @@ The p-value is the smallest significance level \(\alpha\) at which the \((1-\alp
 
 $$p=\frac{1+\#\{v_m \ge \max_{s,t}|\hat\beta(s,t)-c|/\mathrm{se}(s,t)\}}{M+1},$$
 
-so the smallest attainable value is \(1/(M+1)\) — \(0.0001\) with the default \(M=10000\) — and a reported \(0.0001\) means every simulated null draw is smaller than the observed statistic. The arguments `tol`, `sig_level` and `delta` of the earlier implementation are still accepted but ignored. `pvalues.gfmm2d_bisection()` returns the same p-value by inverting the band with two binary searches and is kept for comparison.
+so the smallest attainable value is \(1/(M+1)\) — \(0.0001\) with the default \(M=10000\) — and a reported \(0.0001\) means every simulated null draw is smaller than the observed statistic. The arguments `tol`, `sig_level` and `delta` of the earlier implementation are still accepted but ignored. `pvalues.gfmm2d_bisection()` returns the same p-value by inverting the band with two binary searches and is kept for comparison; with `tol = 0.001, quantile_type = 7, snap = FALSE` it reproduces the p-values reported in earlier releases.
 
 The return value is a numeric vector in formula order: intercept, then each covariate.
 
@@ -127,10 +127,10 @@ Marginal slices are saved as `output/aemet/temp_altitude_ols_day.jpeg` and `outp
 The test of \(H_0:\beta(s,t)=0\), in the order intercept, year after 2008, CO\(_2\), wind, maximum precipitation, returns
 
 ```
-0.000100  0.005499  0.001100  0.000100  0.022798
+0.000488  0.005371  0.000488  0.000488  0.022949
 ```
 
-All five reject a zero surface at level \(0.05\). The intercept is a summer temperature, so its band lies well above zero and the p-value is the Monte Carlo floor. Maximum precipitation is the weakest of the five: part of that surface is negative enough for the band to exclude zero at \(\alpha=0.0228\). The heat map below marks the grid points where the simultaneous band excludes zero, colored by the sign of the estimate.
+computed with the binary search, `pvalues.gfmm2d_bisection(fit, tol = 0.001, quantile_type = 7, snap = FALSE)`. On the same fit the exact inversion of `pvalues.gfmm2d()` gives `0.000100  0.005499  0.001100  0.000100  0.022798`; the two differ only by the search grid (\(1/2048\)) and its type-7 interpolation, and no refitting is involved. All five reject a zero surface at level \(0.05\). The intercept is a summer temperature, so its band lies well above zero and the p-value is at the bottom of the search grid. Maximum precipitation is the weakest of the five: part of that surface is negative enough for the band to exclude zero at \(\alpha=0.023\). The heat map below marks the grid points where the simultaneous band excludes zero, colored by the sign of the estimate.
 
 <p float="left">
   <img src="output/aemet/temp_altitude_ols.jpeg" width="720" />
